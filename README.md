@@ -68,11 +68,20 @@ python axelrod-tournament.py --template
 ### Core Components
 
 1. **Strategy Base Class**: Abstract base class defining the interface for all strategies
-2. **Game Engine**: Manages individual matches between two strategies
+2. **Game Engine**: Manages individual matches between two strategies  
 3. **Tournament Engine**: Runs complete round-robin tournaments with configurable parameters
    - In a round-robin tournament with 14 strategies, there are 91 unique strategy pairs
    - Each pair plays against each other in a specified number of repetitions
 4. **CLI Interface**: Menu system for different tournament types
+
+### Modular Structure
+
+The application has been refactored into separate modules for better organization:
+
+- **axelrod-tournament.py**: Main entry point and CLI interface
+- **strategies.py**: Contains all 14 strategy implementations 
+- **config.py**: Handles tournament configuration using dataclasses
+- **tournament_manager.py**: Manages tournament logic and results processing
 
 ### Strategy Implementations
 
@@ -83,6 +92,19 @@ Each strategy implements the `play()` method that takes:
 
 The method returns either 'C' for cooperate or 'D' for defect.
 
+- **AlwaysCooperate**: Always cooperates, regardless of opponent's actions.
+- **AlwaysDefect**: Always defects, regardless of opponent's actions.
+- **TitForTat**: Starts with cooperate, then copies opponent's last move. 
+- **SuspiciousTitForTat**: Starts with defect, then copies opponent's last move.
+- **TitForTwoTats**: Defects only after opponent defects twice in a row.
+- **Grudger**: Cooperates until opponent defects, then always defects.
+- **Pavlov (Win-Stay, Lose-Shift)**: Repeats last move if it was successful, changes otherwise.
+- **Random**: Randomly chooses between cooperate and defect.
+- **NaiveProber**: Cooperates most of the time, but occasionally defects (with small probability).
+- **TitForTatWithForgiveness**: Tit-for-Tat with occasional forgiveness of defection.
+- **Generous**: Tit-for-Tat with a generous nature - sometimes cooperates even when opponent defects.
+- **Majority**: Chooses the move that the opponent has used most frequently.
+- **Adaptive**: Adapts strategy based on opponent's behavior.
 - **AdaptiveChinaStrategy**: Implements a sophisticated strategy based on Robert Axelrod's principles with:
   - Opening posture: "Nice, predictable" start with C
   - Conditional reciprocity: Fast retaliation against exploitation
