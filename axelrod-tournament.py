@@ -23,6 +23,7 @@ import random
 from abc import ABC, abstractmethod
 from typing import List, Tuple, Dict, Any
 import argparse
+import csv
 
 
 # Payoff matrix: (own_move, opponent_move) -> (own_payoff, opponent_payoff)
@@ -479,6 +480,49 @@ class Tournament:
         print("-" * 40)
         for i, (name, score) in enumerate(sorted_strategies, 1):
             print(f"{i:4d}  {name:<20} {score:>12.2f}")
+    
+    def export_results_to_csv(self, directory: str = "."):
+        """Export Results Matrix and Final Rankings to CSV files."""
+        import os
+        
+        strategy_names = [s.get_name() for s in self.strategies]
+        
+        # Export Results Matrix (Average Scores)
+        matrix_filename = os.path.join(directory, "results_matrix.csv")
+        with open(matrix_filename, 'w', newline='', encoding='utf-8') as csvfile:
+            writer = csv.writer(csvfile)
+            
+            # Write header row
+            writer.writerow([""] + strategy_names)
+            
+            # Write data rows
+            for name1 in strategy_names:
+                row = [name1]
+                for name2 in strategy_names:
+                    if name1 == name2 and not self.config.include_self_play:
+                        row.append("---")
+                    else:
+                        score = self.results_matrix.get((name1, name2), [0, 0])
+                        row.append(f"{score[0]:.1f}")
+                writer.writerow(row)
+        
+        # Export Final Rankings
+        rankings_filename = os.path.join(directory, "final_rankings.csv")
+        with open(rankings_filename, 'w', newline='', encoding='utf-8') as csvfile:
+            writer = csv.writer(csvfile)
+            
+            # Write header
+            writer.writerow(["Rank", "Strategy", "Average Score"])
+            
+            # Write data rows (sorted by average score descending)
+            sorted_strategies = sorted(self.average_scores.items(), 
+                                     key=lambda x: x[1], reverse=True)
+            for i, (name, score) in enumerate(sorted_strategies, 1):
+                writer.writerow([i, name, f"{score:.2f}"])
+        
+        print(f"\nCSV files exported successfully:")
+        print(f"  - Results Matrix: {matrix_filename}")
+        print(f"  - Final Rankings: {rankings_filename}")
 
 
 def print_strategy_template():
@@ -534,7 +578,8 @@ def run_axelrod_tournament(config: TournamentConfig, verbose: bool = True) -> Di
         print(f"Bottom strategy: {sorted_strategies[-1][0]} with average score {sorted_strategies[-1][1]:.2f}")
         print(f"Strategy count: {len(strategies)}")
     
-    return results
+    # Return the tournament object for CSV export
+    return results, tournament
 
 
 def main():
@@ -579,8 +624,29 @@ def main():
             seed=args.seed
         )
     
+    # Define all strategies (needed for CSV export)
+    strategies = [
+        AlwaysCooperate(),
+        AlwaysDefect(),
+        TitForTat(),
+        SuspiciousTitForTat(),
+        TitForTwoTats(),
+        Grudger(),
+        Pavlov(),
+        Random(seed=config.seed),
+        NaiveProber(prob_defect=0.1),
+        TitForTatWithForgiveness(forgiveness_prob=0.1),
+        Generous(prob_cooperate=0.1),
+        Majority(),
+        Adaptive(),
+        AdaptiveChinaStrategy()
+    ]
+    
     # Run tournament
-    results = run_axelrod_tournament(config)
+    results, tournament = run_axelrod_tournament(config)
+    
+    # Export results to CSV files
+    tournament.export_results_to_csv()
     
     print("\nTournament completed!")
 
