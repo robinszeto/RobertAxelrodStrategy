@@ -1,0 +1,1 @@
+# Empty requirements file as this implementation uses only Python standard library
