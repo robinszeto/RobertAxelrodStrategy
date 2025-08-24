@@ -32,7 +32,7 @@ Where C = Cooperate and D = Defect.
 
 - **Configurable Tournament Parameters**:
   - Round count per game (default: 200, configurable)
-  - Number of repetitions per pairing
+  - Number of repetitions per pairing (default: 1, configurable)
   - Self-play inclusion (default: enabled)
   - Random seed for reproducibility
 
@@ -44,10 +44,10 @@ Where C = Cooperate and D = Defect.
 ## Usage
 
 ```bash
-# Run classic tournament (default set, 200 rounds)
+# Run classic tournament (default set, 200 rounds, 10 repetitions)
 python axelrod-tournament.py
 
-# Run extended tournament (more strategies, 150 rounds)
+# Run extended tournament (500 rounds, 20 repetitions)
 python axelrod-tournament.py --config extended
 
 # Run custom tournament
@@ -70,6 +70,8 @@ python axelrod-tournament.py --template
 1. **Strategy Base Class**: Abstract base class defining the interface for all strategies
 2. **Game Engine**: Manages individual matches between two strategies
 3. **Tournament Engine**: Runs complete round-robin tournaments with configurable parameters
+   - In a round-robin tournament with 14 strategies, there are 91 unique strategy pairs
+   - Each pair plays against each other in a specified number of repetitions
 4. **CLI Interface**: Menu system for different tournament types
 
 ### Strategy Implementations

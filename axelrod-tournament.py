@@ -555,19 +555,19 @@ def main():
     if args.template:
         print_strategy_template()
         return
-    
+
     # Configure tournament based on arguments
     if args.config == 'classic':
         config = TournamentConfig(
             rounds=200,
-            repetitions=1,
+            repetitions=10,
             include_self_play=True,
             seed=args.seed
         )
     elif args.config == 'extended':
         config = TournamentConfig(
-            rounds=150,
-            repetitions=1,
+            rounds=500,
+            repetitions=20,
             include_self_play=True,
             seed=args.seed
         )
