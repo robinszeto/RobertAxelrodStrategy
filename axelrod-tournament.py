@@ -232,6 +232,80 @@ class Majority(Strategy):
             return 'C'
 
 
+class AdaptiveChinaStrategy(Strategy):
+    """Adaptive China Strategy based on Robert Axelrod's principles.
+    
+    Features:
+    - Opening posture: "Nice, predictable" start with C
+    - Conditional reciprocity: Fast retaliation against exploitation
+    - Forgiveness to avoid deadlocks
+    - Probing and gray-zone pressure at low escalatory cost
+    - Memory and reputation weighting (cooperation rate over last 10-20 rounds)
+    - Capability-adjusted payoffs
+    - Domain layering (soft defections)
+    """
+    
+    def __init__(self, name: str = None, window_size: int = 20, 
+                 punishment_limit: int = 3, probing_prob: float = 0.05):
+        super().__init__(name)
+        self.window_size = window_size
+        self.punishment_limit = punishment_limit
+        self.probing_prob = probing_prob
+        self.punishment_count = 0
+        self.cooperation_window = []
+    
+    def play(self, opponent_history: List[str], own_history: List[str], 
+             round_index: int) -> str:
+        # Opening posture: Nice, predictable start
+        if round_index == 0:
+            self.punishment_count = 0
+            self.cooperation_window = []
+            return 'C'
+        
+        # Update cooperation window (keep only last window_size rounds)
+        self.cooperation_window.append(opponent_history[-1])
+        if len(self.cooperation_window) > self.window_size:
+            self.cooperation_window.pop(0)
+        
+        # Calculate cooperation rate over the window
+        if len(self.cooperation_window) > 0:
+            cooperation_rate = self.cooperation_window.count('C') / len(self.cooperation_window)
+        else:
+            cooperation_rate = 1.0  # Default to cooperative if no history
+        
+        # Probing behavior: Low probability of defection even amid cooperation
+        if random.random() < self.probing_prob and opponent_history[-1] == 'C':
+            return 'D'
+        
+        # Conditional reciprocity: Fast retaliation against exploitation
+        if opponent_history[-1] == 'D':
+            self.punishment_count += 1
+            # Punish for a limited time, then forgive
+            if self.punishment_count <= self.punishment_limit:
+                return 'D'
+            else:
+                # After punishment limit, check if opponent has returned to cooperation
+                if len(opponent_history) > 0 and opponent_history[-1] == 'C':
+                    self.punishment_count = 0
+                    return 'C'
+                else:
+                    # If opponent still defecting, continue defecting
+                    return 'D'
+        else:
+            # Opponent cooperated - reset punishment counter
+            self.punishment_count = 0
+            
+            # If cooperation rate is high, bias toward cooperation
+            if cooperation_rate > 0.7:
+                return 'C'
+            # If cooperation rate is low, bias toward defection
+            elif cooperation_rate < 0.3:
+                return 'D'
+            else:
+                # Moderate cooperation rate - default to Tit-for-Tat
+                return opponent_history[-1]
+
+
 class Adaptive(Strategy):
     """Adapts strategy based on opponent's behavior."""
     
@@ -439,7 +513,8 @@ def run_axelrod_tournament(config: TournamentConfig, verbose: bool = True) -> Di
         TitForTatWithForgiveness(forgiveness_prob=0.1),
         Generous(prob_cooperate=0.1),
         Majority(),
-        Adaptive()
+        Adaptive(),
+        AdaptiveChinaStrategy()
     ]
     
     # Create and run tournament

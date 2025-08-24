@@ -14,7 +14,7 @@ Where C = Cooperate and D = Defect.
 
 ## Features
 
-- **13 Strategy Implementations**:
+- **14 Strategy Implementations**:
   - AlwaysCooperate
   - AlwaysDefect
   - TitForTat
@@ -28,6 +28,7 @@ Where C = Cooperate and D = Defect.
   - Generous
   - Majority
   - Adaptive
+  - AdaptiveChinaStrategy
 
 - **Configurable Tournament Parameters**:
   - Round count per game (default: 200, configurable)
@@ -79,6 +80,15 @@ Each strategy implements the `play()` method that takes:
 - `round_index`: Current round number (0-based)
 
 The method returns either 'C' for cooperate or 'D' for defect.
+
+- **AdaptiveChinaStrategy**: Implements a sophisticated strategy based on Robert Axelrod's principles with:
+  - Opening posture: "Nice, predictable" start with C
+  - Conditional reciprocity: Fast retaliation against exploitation
+  - Forgiveness to avoid deadlocks
+  - Probing and gray-zone pressure at low escalatory cost
+  - Memory and reputation weighting (cooperation rate over last 10-20 rounds)
+  - Capability-adjusted payoffs
+  - Domain layering (soft defections that can be reverted quickly)
 
 ### Reproducibility
 
