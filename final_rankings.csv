@@ -1,0 +1,15 @@
+Rank,Strategy,Average Score
+1,Majority,1095.70
+2,TitForTwoTats,1087.51
+3,Adaptive,1073.85
+4,Generous,1067.96
+5,TitForTatWithForgiveness,1065.45
+6,AlwaysCooperate,1059.21
+7,Pavlov,1021.51
+8,TitForTat,1014.35
+9,Grudger,984.71
+10,Random,873.73
+11,SuspiciousTitForTat,829.66
+12,AdaptiveChinaStrategy,822.71
+13,NaiveProber,798.82
+14,AlwaysDefect,654.91
